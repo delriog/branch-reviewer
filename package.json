@@ -1,0 +1,95 @@
+{
+  "name": "commit-review",
+  "displayName": "Commit Review",
+  "description": "Branch-focused commit review with side-by-side diff viewer",
+  "version": "0.2.0",
+  "publisher": "linkedrh067",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onView:commitReview.commits",
+    "onView:commitReview.files"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "commitReview",
+          "title": "Branch Reviewer",
+          "icon": "$(git-commit)"
+        }
+      ]
+    },
+    "views": {
+      "commitReview": [
+        {
+          "type": "tree",
+          "id": "commitReview.commits",
+          "name": "Branches",
+          "icon": "$(git-branch)"
+        },
+        {
+          "type": "tree",
+          "id": "commitReview.files",
+          "name": "Commit Files",
+          "icon": "$(file-directory)"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "commitReview.refresh",
+        "title": "Refresh Branches",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "commitReview.selectBranch",
+        "title": "Select Branch",
+        "icon": "$(git-branch)"
+      },
+      {
+        "command": "commitReview.searchBranch",
+        "title": "Search Branch...",
+        "icon": "$(search)"
+      },
+      {
+        "command": "commitReview.openFileDiff",
+        "title": "Open Diff"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "commitReview.selectBranch",
+          "when": "view == commitReview.commits",
+          "group": "navigation"
+        },
+        {
+          "command": "commitReview.searchBranch",
+          "when": "view == commitReview.commits",
+          "group": "navigation"
+        },
+        {
+          "command": "commitReview.refresh",
+          "when": "view == commitReview.commits",
+          "group": "navigation"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.3.0"
+  }
+}
