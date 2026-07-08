@@ -60,6 +60,21 @@
       {
         "command": "commitReview.openFileDiff",
         "title": "Open Diff"
+      },
+      {
+        "command": "commitReview.markReviewed",
+        "title": "Mark Reviewed",
+        "icon": "$(check)"
+      },
+      {
+        "command": "commitReview.openOriginalFile",
+        "title": "Open Original File",
+        "icon": "$(go-to-file)"
+      },
+      {
+        "command": "commitReview.copyRelativePath",
+        "title": "Copy Relative Path",
+        "icon": "$(files)"
       }
     ],
     "menus": {
@@ -78,6 +93,23 @@
           "command": "commitReview.refresh",
           "when": "view == commitReview.commits",
           "group": "navigation"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "commitReview.markReviewed",
+          "when": "view == commitReview.files && viewItem == fileUnreviewed",
+          "group": "inline"
+        },
+        {
+          "command": "commitReview.openOriginalFile",
+          "when": "view == commitReview.files && viewItem =~ /^file/",
+          "group": "inline@1"
+        },
+        {
+          "command": "commitReview.copyRelativePath",
+          "when": "view == commitReview.files && viewItem =~ /^file/",
+          "group": "inline@2"
         }
       ]
     }

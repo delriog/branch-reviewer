@@ -4,12 +4,14 @@ import * as fs from 'fs';
 import os from 'os';
 import { GitService, BranchInfo, CommitInfo, FileChange } from './gitService';
 import { CommitTreeProvider, CommitNode, BranchReviewNode } from './commitTreeProvider';
-import { FileTreeProvider, InitReviewNode } from './fileTreeProvider';
+import { FileTreeProvider, InitReviewNode, FileNode } from './fileTreeProvider';
 
 export function activate(context: vscode.ExtensionContext) {
   const gitService = new GitService();
   const fileProvider = new FileTreeProvider(gitService);
   const commitProvider = new CommitTreeProvider(gitService, fileProvider);
+
+  const workspaceRoot = vscode.workspace.workspaceFolders?.[0]?.uri?.fsPath || '';
 
   const branchTreeView = vscode.window.createTreeView('commitReview.commits', {
     treeDataProvider: commitProvider,
@@ -80,14 +82,37 @@ export function activate(context: vscode.ExtensionContext) {
       const title = `${label}: ${path.basename(fileChange.file)}`;
 
       await vscode.commands.executeCommand('vscode.diff', oldUri, newUri, title);
+    })
+  );
 
-      fileProvider.markReviewed(fileChange.file);
+  context.subscriptions.push(
+    vscode.commands.registerCommand('commitReview.markReviewed', (node: FileNode) => {
+      fileProvider.markReviewed(node.filePath);
+    })
+  );
+
+  context.subscriptions.push(
+    vscode.commands.registerCommand('commitReview.openOriginalFile', async (node: FileNode) => {
+      if (!workspaceRoot || !node.filePath) return;
+      const uri = vscode.Uri.file(path.join(workspaceRoot, node.filePath));
+      const doc = await vscode.workspace.openTextDocument(uri);
+      vscode.window.showTextDocument(doc);
+    })
+  );
+
+  context.subscriptions.push(
+    vscode.commands.registerCommand('commitReview.copyRelativePath', (node: FileNode) => {
+      if (!node.filePath) return;
+      vscode.env.clipboard.writeText(node.filePath);
+      vscode.window.showInformationMessage(`Copied: ${node.filePath}`);
     })
   );
 
   context.subscriptions.push(
     vscode.commands.registerCommand('commitReview.toggleReview', () => {
+      const oldMode = fileProvider.getReviewMode();
       fileProvider.toggleReview();
+      vscode.commands.executeCommand('setContext', 'commitReview.reviewMode', !oldMode);
     })
   );
 

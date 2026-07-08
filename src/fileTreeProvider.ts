@@ -41,7 +41,7 @@ export class FileNode extends vscode.TreeItem {
 
     if (fileChange) {
       this.description = fileChange.status;
-      this.contextValue = 'file';
+      this.contextValue = (reviewMode && !reviewed) ? 'fileUnreviewed' : 'fileReviewed';
       this.tooltip = `${fileChange.file} (${fileChange.status})`;
       this.command = {
         command: 'commitReview.openFileDiff',
